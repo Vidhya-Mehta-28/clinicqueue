@@ -1,0 +1,601 @@
+====================================
+CLINIC QUEUE MANAGEMENT SYSTEM
+Multi-Role Implementation
+====================================
+
+BASE URL: http://localhost:3000
+
+====================================
+DEMO CREDENTIALS
+====================================
+
+DOCTOR:
+- Email: 24010101665@darshan.ac.in
+- Password: password123
+- Name: Dr. Rajesh Kumar
+- Specialty: General Medicine
+
+DOCTOR 2:
+- Email: priya@clinic.com
+- Password: doctor123
+- Name: Dr. Priya Sharma
+- Specialty: Pediatrics
+
+RECEPTIONIST:
+- Email: neha@clinic.com
+- Password: receptionist123
+- Name: Neha Gupta
+
+PATIENT 1:
+- Email: arjun@patient.com
+- Password: patient123
+- Name: Arjun Patel
+- Age: 28
+
+PATIENT 2:
+- Email: anjali@patient.com
+- Password: patient123
+- Name: Anjali Singh
+- Age: 35
+
+====================================
+AUTHENTICATION API
+====================================
+
+POST /auth/login
+Content-Type: application/json
+
+Request:
+{
+  "email": "24010101665@darshan.ac.in",
+  "password": "password123"
+}
+
+Response:
+{
+  "token": "clinic-token-1",
+  "user": {
+    "id": 1,
+    "name": "Dr. Rajesh Kumar",
+    "email": "24010101665@darshan.ac.in",
+    "role": "doctor",
+    "specialty": "General Medicine"
+  }
+}
+
+====================================
+DOCTOR ENDPOINTS
+====================================
+
+GET /doctor/profile
+Authorization: Bearer clinic-token-{doctorId}
+
+GET /doctor/appointments
+Authorization: Bearer clinic-token-{doctorId}
+Response: Array of doctor's appointments
+
+GET /doctor/queue
+Authorization: Bearer clinic-token-{doctorId}
+Response: Array of patients waiting for this doctor
+
+PATCH /doctor/appointment/{appointmentId}
+Authorization: Bearer clinic-token-{doctorId}
+Request:
+{
+  "status": "in-progress" | "completed"
+}
+
+POST /doctor/prescription/{appointmentId}
+Authorization: Bearer clinic-token-{doctorId}
+Request:
+{
+  "medications": ["Aspirin 500mg", "Paracetamol 250mg"],
+  "instructions": "Take one tablet twice daily"
+}
+
+POST /doctor/medical-record/{patientId}
+Authorization: Bearer clinic-token-{doctorId}
+Request:
+{
+  "diagnosis": "Common cold",
+  "notes": "Patient has mild fever and cough"
+}
+
+====================================
+PATIENT ENDPOINTS
+====================================
+
+GET /patient/profile
+Authorization: Bearer clinic-token-{patientId}
+
+GET /patient/appointments
+Authorization: Bearer clinic-token-{patientId}
+Response: Array of patient's appointments
+
+POST /patient/book-appointment
+Authorization: Bearer clinic-token-{patientId}
+Request:
+{
+  "doctorId": 1,
+  "date": "2024-01-15",
+  "time": "10:00 AM",
+  "reason": "General checkup"
+}
+
+GET /patient/available-doctors
+Authorization: Bearer clinic-token-{patientId}
+Response: Array of available doctors
+
+GET /patient/medical-records
+Authorization: Bearer clinic-token-{patientId}
+Response: Array of patient's medical records
+
+GET /patient/prescriptions
+Authorization: Bearer clinic-token-{patientId}
+Response: Array of patient's prescriptions
+
+====================================
+RECEPTIONIST ENDPOINTS
+====================================
+
+GET /receptionist/all-appointments
+Authorization: Bearer clinic-token-{receptionistId}
+
+GET /receptionist/queue
+Authorization: Bearer clinic-token-{receptionistId}
+
+GET /receptionist/patients
+Authorization: Bearer clinic-token-{receptionistId}
+
+GET /receptionist/doctors
+Authorization: Bearer clinic-token-{receptionistId}
+
+POST /receptionist/add-to-queue
+Authorization: Bearer clinic-token-{receptionistId}
+Request:
+{
+  "appointmentId": 1,
+  "patientId": 4,
+  "patientName": "Arjun Patel",
+  "doctorId": 1,
+  "doctorName": "Dr. Rajesh Kumar"
+}
+
+PATCH /receptionist/queue/{queueId}
+Authorization: Bearer clinic-token-{receptionistId}
+Request:
+{
+  "status": "waiting" | "in-progress" | "completed"
+}
+
+PATCH /receptionist/appointment/{appointmentId}
+Authorization: Bearer clinic-token-{receptionistId}
+Request:
+{
+  "status": "pending" | "confirmed" | "completed"
+}
+
+====================================
+ADMIN ENDPOINTS
+====================================
+
+GET /admin/users
+Response: Array of all users with id, name, email, role
+
+POST /admin/users
+Request:
+{
+  "name": "New User",
+  "email": "new@clinic.com",
+  "password": "password123",
+  "role": "patient" | "doctor" | "receptionist"
+}
+
+GET /admin/clinic
+Response:
+{
+  "name": "Clinic Queue Management",
+  "version": "2.0.0",
+  "users": 5
+}
+
+====================================
+DATA STRUCTURES
+====================================
+
+Appointment:
+{
+  "id": 1,
+  "patientId": 4,
+  "patientName": "Arjun Patel",
+  "doctorId": 1,
+  "doctorName": "Dr. Rajesh Kumar",
+  "date": "2024-01-15",
+  "time": "10:00 AM",
+  "reason": "General checkup",
+  "status": "pending" | "confirmed" | "in-progress" | "completed",
+  "notes": "",
+  "bookedAt": "2024-01-10T15:30:00.000Z"
+}
+
+Queue Item:
+{
+  "id": 1,
+  "appointmentId": 1,
+  "patientId": 4,
+  "patientName": "Arjun Patel",
+  "doctorId": 1,
+  "doctorName": "Dr. Rajesh Kumar",
+  "status": "waiting" | "in-progress" | "completed",
+  "checkInTime": "2024-01-15T10:00:00.000Z",
+  "estimatedWaitTime": "15 mins"
+}
+
+Prescription:
+{
+  "id": 1,
+  "appointmentId": 1,
+  "patientId": 4,
+  "patientName": "Arjun Patel",
+  "doctorId": 1,
+  "doctorName": "Dr. Rajesh Kumar",
+  "medications": ["Aspirin 500mg", "Paracetamol 250mg"],
+  "instructions": "Take one tablet twice daily",
+  "createdAt": "2024-01-15T10:45:00.000Z"
+}
+
+Medical Record:
+{
+  "id": 1,
+  "patientId": 4,
+  "doctorId": 1,
+  "doctorName": "Dr. Rajesh Kumar",
+  "diagnosis": "Common cold",
+  "notes": "Patient has mild fever and cough",
+  "createdAt": "2024-01-15T10:00:00.000Z"
+}
+
+====================================
+WORKFLOW EXAMPLES
+====================================
+
+DOCTOR WORKFLOW:
+1. Login with doctor credentials
+2. View all appointments for that doctor
+3. View patient queue
+4. Update appointment status (pending → in-progress → completed)
+5. Add prescriptions to completed appointments
+6. Add medical records for patients
+
+PATIENT WORKFLOW:
+1. Login with patient credentials
+2. View available doctors
+3. Book a new appointment with date, time, and reason
+4. View all their appointments
+5. View prescriptions prescribed by doctors
+6. View their medical records
+
+RECEPTIONIST WORKFLOW:
+1. Login with receptionist credentials
+2. View all appointments in the clinic
+3. Manage the queue (add patients, update status)
+4. Confirm pending appointments
+5. Check in patients (move from appointments to queue)
+6. Update queue status as patients are served
+
+====================================
+STORAGE BACKEND
+====================================
+
+All data is stored in browser's localStorage:
+- clinicqueue_users
+- clinicqueue_appointments
+- clinicqueue_queue
+- clinicqueue_prescriptions
+- clinicqueue_medical_records
+
+To reset data:
+localStorage.clear()
+Then refresh the page.
+
+====================================
+FEATURES IMPLEMENTED
+====================================
+
+✅ Multi-role authentication (Doctor, Patient, Receptionist)
+✅ Role-specific dashboards
+✅ Appointment booking (Patient)
+✅ Appointment management (Doctor, Receptionist)
+✅ Queue management with status updates
+✅ Prescription management (Doctor → Patient)
+✅ Medical records creation and viewing
+✅ Complete CRUD operations for each role
+✅ Beautiful, modern UI with animations
+✅ Real-time role-based navigation
+✅ Comprehensive error handling
+✅ Demo data with multiple users
+
+====================================
+NEXT STEPS / ENHANCEMENTS
+====================================
+
+- Video consultation support
+- SMS/Email notifications
+- Appointment reminders
+- Payment integration
+- Advanced analytics dashboard
+- Telemedicine features
+- Real-time updates with WebSockets
+- Mobile app integration
+
+**Response (invalid credentials):**
+```json
+{
+  "message": "Invalid credentials"
+}
+```
+
+---
+
+## 3) Appointments
+
+### POST /appointments
+**Request:**
+```json
+{
+  "doctorId": 5,
+  "date": "2026-03-18T10:00:00.000Z",
+  "notes": "First appointment"
+}
+```
+
+**Response:**
+```json
+{
+  "id": 1,
+  "userId": 1,
+  "doctorId": 5,
+  "date": "2026-03-18T10:00:00.000Z",
+  "status": "pending",
+  "notes": "First appointment"
+}
+```
+
+### GET /appointments/my
+**Response:**
+```json
+[
+  {
+    "id": 1,
+    "userId": 1,
+    "doctorId": 5,
+    "date": "2026-03-18T10:00:00.000Z",
+    "status": "pending",
+    "notes": "First appointment"
+  }
+]
+```
+
+### GET /appointments/{id}
+**Response:**
+```json
+{
+  "id": 1,
+  "userId": 1,
+  "doctorId": 5,
+  "date": "2026-03-18T10:00:00.000Z",
+  "status": "pending",
+  "notes": "First appointment"
+}
+```
+
+### PUT /appointments/{id}
+**Request:**
+```json
+{
+  "notes": "Updated note",
+  "status": "confirmed"
+}
+```
+
+**Response:**
+```json
+{
+  "id": 1,
+  "userId": 1,
+  "doctorId": 5,
+  "date": "2026-03-18T10:00:00.000Z",
+  "status": "confirmed",
+  "notes": "Updated note"
+}
+```
+
+### DELETE /appointments/{id}
+**Response:**
+```json
+{
+  "message": "Deleted"
+}
+```
+
+---
+
+## 4) Queue
+
+### GET /queue
+**Response:**
+```json
+[
+  {
+    "id": 1,
+    "appointmentId": 1,
+    "status": "waiting",
+    "createdAt": "2026-03-17T12:00:00.000Z"
+  }
+]
+```
+
+### PATCH /queue/{id}
+**Request:**
+```json
+{
+  "status": "active"
+}
+```
+
+**Response:**
+```json
+{
+  "id": 1,
+  "appointmentId": 1,
+  "status": "active",
+  "createdAt": "2026-03-17T12:00:00.000Z"
+}
+```
+
+---
+
+## 5) Doctor Queue
+
+### GET /doctor/queue
+**Response:**
+```json
+[
+  {
+    "id": 1,
+    "appointmentId": 1,
+    "status": "waiting",
+    "createdAt": "2026-03-17T12:00:00.000Z"
+  }
+]
+```
+
+---
+
+## 6) Prescriptions
+
+### GET /prescriptions/my
+**Response:**
+```json
+[
+  {
+    "id": 1,
+    "appointmentId": 1,
+    "userId": 1,
+    "medications": [
+      { "name": "Aspirin", "dose": "100mg" }
+    ],
+    "notes": "Take after food",
+    "createdAt": "2026-03-17T12:00:00.000Z"
+  }
+]
+```
+
+### POST /prescriptions/{appointmentID}
+**Request:**
+```json
+{
+  "medications": [
+    { "name": "Amoxicillin", "dose": "500mg" }
+  ],
+  "notes": "3 times a day"
+}
+```
+
+**Response:**
+```json
+{
+  "id": 2,
+  "appointmentId": 1,
+  "userId": 1,
+  "medications": [
+    { "name": "Amoxicillin", "dose": "500mg" }
+  ],
+  "notes": "3 times a day",
+  "createdAt": "2026-03-17T12:30:00.000Z"
+}
+```
+
+---
+
+## 7) Reports
+
+### GET /reports/my
+**Response:**
+```json
+[
+  {
+    "id": 1,
+    "appointmentId": 1,
+    "userId": 1,
+    "summary": "Patient in good health",
+    "createdAt": "2026-03-17T12:00:00.000Z"
+  }
+]
+```
+
+### POST /reports/{appointmentID}
+**Request:**
+```json
+{
+  "summary": "Patient shows improvement"
+}
+```
+
+**Response:**
+```json
+{
+  "id": 2,
+  "appointmentId": 1,
+  "userId": 1,
+  "summary": "Patient shows improvement",
+  "createdAt": "2026-03-17T12:35:00.000Z"
+}
+```
+
+---
+
+## 8) Admin
+
+### GET /admin/clinic
+**Response:**
+```json
+{
+  "name": "Clinic Queue",
+  "version": "1.0.0"
+}
+```
+
+### GET /admin/users
+**Response:**
+```json
+[
+  {
+    "id": 1,
+    "name": "Admin",
+    "email": "admin@example.com",
+    "role": "admin"
+  }
+]
+```
+
+### POST /admin/users
+**Request:**
+```json
+{
+  "name": "New User",
+  "email": "newuser@example.com",
+  "password": "Password123",
+  "role": "user"
+}
+```
+
+**Response:**
+```json
+{
+  "id": 2,
+  "name": "New User",
+  "email": "newuser@example.com",
+  "role": "user"
+}
+```
