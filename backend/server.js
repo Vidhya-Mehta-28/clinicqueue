@@ -6,7 +6,7 @@ const bodyParser = require('body-parser');
 
 const app = express();
 const PORT = 5000;
-const JWT_SECRET = 'your-secret-key'; // Change this in production
+const JWT_SECRET = 'your-secret-key'; 
 
 app.use(cors());
 app.use(bodyParser.json());
